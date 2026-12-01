@@ -185,7 +185,14 @@ class AlarmReceiver : android.content.BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         val id = i.getStringExtra("id") ?: return
         val svc = Intent(c, AlarmService::class.java).setAction(AlarmService.ACTION_START).putExtra("id", id)
-        ContextCompat.startForegroundService(c, svc)
+        try {
+            ContextCompat.startForegroundService(c, svc)
+        } catch (e: Exception) {
+            // Could not start the ringing service: at least show a loud notification.
+            val a = Prefs.getAlarm(c, id)
+            Notifier.show(c, 4243, a?.optString("label", "") ?: "", "⏰")
+            Report.send(c, a?.optLong("seq", 0) ?: 0, "fallback_notification")
+        }
     }
 }
 

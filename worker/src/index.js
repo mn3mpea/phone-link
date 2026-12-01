@@ -70,8 +70,10 @@ async function buildCommand(env, c) {
   const body = { seq, iat: now, exp: now + 6 * 3600 * 1000, type: c.type };
   // Pass only known fields.
   for (const k of ['at', 'label', 'text', 'audio', 'loop', 'snooze', 'id', 'sound']) if (c[k] !== undefined) body[k] = c[k];
+  if (typeof body.at === 'string') body.at = Date.parse(body.at);
+  if (typeof c.in_seconds === 'number') body.at = now + c.in_seconds * 1000;
   if (c.type === 'alarm' || c.type === 'voice') {
-    if (typeof body.at !== 'number') throw new Error('at (epoch ms) required');
+    if (typeof body.at !== 'number' || isNaN(body.at)) throw new Error('at (epoch ms) required');
     // Command may be issued days ahead: keep it fetchable until shortly after it fires.
     body.exp = Math.max(body.exp, body.at + 3600 * 1000);
   }
