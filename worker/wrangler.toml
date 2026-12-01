@@ -1,0 +1,7 @@
+name = "phone-link-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "e6989aa5e73b465aab65aec9ef8ed419"

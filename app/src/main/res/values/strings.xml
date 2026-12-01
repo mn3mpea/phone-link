@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Change the app name here (one line). -->
+    <string name="app_name">رابط</string>
+    <string name="wake_me">صحيني ⏰</string>
+    <string name="dismiss">إيقاف</string>
+    <string name="snooze">بعد شوية</string>
+    <string name="channel_alarm">المنبه</string>
+    <string name="channel_info">تنبيهات</string>
+</resources>

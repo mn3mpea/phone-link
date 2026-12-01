@@ -1,0 +1,39 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Restore signing key
+        run: echo "${{ secrets.PL_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/pl.jks"
+      - name: Build
+        env:
+          PL_KEYSTORE: ${{ runner.temp }}/pl.jks
+          PL_KS_PASS: ${{ secrets.PL_KS_PASS }}
+          PL_API_BASE: ${{ secrets.PL_API_BASE }}
+          PL_SIGN_KEY: ${{ secrets.PL_SIGN_KEY }}
+          PL_FB_API_KEY: ${{ secrets.PL_FB_API_KEY }}
+          PL_FB_APP_ID: ${{ secrets.PL_FB_APP_ID }}
+          PL_FB_PROJECT_ID: ${{ secrets.PL_FB_PROJECT_ID }}
+          PL_FB_SENDER_ID: ${{ secrets.PL_FB_SENDER_ID }}
+          PL_VERSION_CODE: ${{ github.run_number }}
+        run: gradle --no-daemon assembleRelease
+      - name: Rename
+        run: cp app/build/outputs/apk/release/app-release.apk phone-link.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phone-link-apk
+          path: phone-link.apk
