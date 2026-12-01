@@ -39,10 +39,23 @@ class PhoneLinkApp : Application() {
         val info = NotificationChannel(CH_INFO, getString(R.string.channel_info), NotificationManager.IMPORTANCE_HIGH)
         info.enableVibration(true)
         nm.createNotificationChannel(info)
+        // Backup if the ringing service cannot start: the system itself plays the alarm sound.
+        val fb = NotificationChannel(CH_ALARM_FB, getString(R.string.channel_alarm), NotificationManager.IMPORTANCE_HIGH)
+        fb.setSound(
+            android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM),
+            android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+        )
+        fb.enableVibration(true)
+        fb.vibrationPattern = longArrayOf(0, 700, 500, 700, 500, 700)
+        fb.lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+        nm.createNotificationChannel(fb)
     }
 
     companion object {
         const val CH_ALARM = "alarm"
         const val CH_INFO = "info"
+        const val CH_ALARM_FB = "alarm_fb"
     }
 }

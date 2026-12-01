@@ -2,6 +2,7 @@ package com.mn3m.phonelink
 
 import android.Manifest
 import android.app.AlarmManager
+import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -162,6 +163,29 @@ object Alarms {
 }
 
 object Notifier {
+    fun alarmFallback(c: Context, label: String) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+        val open = PendingIntent.getActivity(
+            c, 6, Intent(c, RingActivity::class.java).putExtra("label", label).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val n = NotificationCompat.Builder(c, PhoneLinkApp.CH_ALARM_FB)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle(if (label.isEmpty()) c.getString(R.string.app_name) else label)
+            .setContentText("⏰")
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setFullScreenIntent(open, true)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setTimeoutAfter(10 * 60 * 1000L)
+            .build()
+        n.flags = n.flags or Notification.FLAG_INSISTENT
+        c.getSystemService(NotificationManager::class.java).notify(4243, n)
+    }
+
     fun show(c: Context, id: Int, title: String, text: String) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -190,7 +214,7 @@ class AlarmReceiver : android.content.BroadcastReceiver() {
         } catch (e: Exception) {
             // Could not start the ringing service: at least show a loud notification.
             val a = Prefs.getAlarm(c, id)
-            Notifier.show(c, 4243, a?.optString("label", "") ?: "", "⏰")
+            Notifier.alarmFallback(c, a?.optString("label", "") ?: "")
             Report.send(c, a?.optLong("seq", 0) ?: 0, "fallback_notification")
         }
     }
